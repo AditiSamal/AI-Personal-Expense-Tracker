@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger — Expense &amp; Budget Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== AUTH SCREEN ===================== -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-brand">Ledger</div>
+    <div class="auth-tagline">Every rupee, accounted for — privately.</div>
+
+    <form id="login-form">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-primary">Sign in</button>
+      <div class="error-text" id="login-error"></div>
+    </form>
+
+    <form id="signup-form" style="display:none;">
+      <div class="field">
+        <label for="signup-name">Name</label>
+        <input type="text" id="signup-name" required autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="signup-email">Email</label>
+        <input type="email" id="signup-email" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="signup-password">Password</label>
+        <input type="password" id="signup-password" required minlength="6" autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn-primary">Create account</button>
+      <div class="error-text" id="signup-error"></div>
+    </form>
+
+    <div class="auth-toggle">
+      <span id="toggle-to-signup-wrap">New here? <button type="button" id="toggle-to-signup">Create an account</button></span>
+      <span id="toggle-to-login-wrap" style="display:none;">Already have an account? <button type="button" id="toggle-to-login">Sign in</button></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="app">
+  <nav class="nav-rail">
+    <div class="brand">Ledger</div>
+    <div class="brand-sub">Expense &amp; Budget</div>
+
+    <button class="nav-item active" data-view="dashboard">Dashboard</button>
+    <button class="nav-item" data-view="add-expense">Add Expense</button>
+    <button class="nav-item" data-view="budgets">Budgets</button>
+    <button class="nav-item" data-view="import">Import Statement</button>
+    <button class="nav-item" data-view="account">Account</button>
+
+    <div class="nav-spacer"></div>
+
+    <div class="nav-footer">
+      <span class="user-name" id="nav-user-name"></span>
+      <button class="logout-link" id="logout-btn">Sign out</button>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- Dashboard -->
+    <section class="view active" id="view-dashboard">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle" id="dashboard-month-label">This month</p>
+
+      <div class="summary-strip">
+        <div class="summary-cell">
+          <div class="summary-label">Total spend</div>
+          <div class="summary-value" id="summary-total">₹0</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Categories</div>
+          <div class="summary-value" id="summary-categories">0</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Active alerts</div>
+          <div class="summary-value" id="summary-alerts">0</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Overspend alerts</div>
+        <div id="alerts-list"><p class="empty-note">No alerts yet.</p></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Spending patterns</div>
+        <div id="patterns-list"><p class="empty-note">Not enough history yet — patterns unlock after your 2nd month of data.</p></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Suggested budgets for next month</div>
+        <div id="suggestions-list"><p class="empty-note">Add a few expenses to get suggestions.</p></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">By category</div>
+        <div id="category-bars"><p class="empty-note">No expenses recorded yet.</p></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Recent entries</div>
+        <div id="ledger-list"><p class="empty-note">Nothing recorded yet — add your first expense.</p></div>
+      </div>
+    </section>
+
+    <!-- Add Expense -->
+    <section class="view" id="view-add-expense">
+      <h1 class="page-title">Add Expense</h1>
+      <p class="page-subtitle">The category is auto-filled by the model — correct it if it's wrong.</p>
+
+      <div class="form-card">
+        <form id="expense-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="expense-amount">Amount (₹)</label>
+              <input type="number" id="expense-amount" step="0.01" min="0" required>
+            </div>
+            <div class="field">
+              <label for="expense-date">Date</label>
+              <input type="date" id="expense-date" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="expense-description">Description</label>
+            <input type="text" id="expense-description" placeholder="e.g. Swiggy order, Uber ride" autocomplete="off">
+          </div>
+
+          <div class="category-suggestion" id="category-suggestion"></div>
+
+          <div class="field">
+            <label for="expense-category">Category</label>
+            <select id="expense-category">
+              <option value="">Auto-detect from description</option>
+              <option>Food</option>
+              <option>Transport</option>
+              <option>Shopping</option>
+              <option>Bills</option>
+              <option>Entertainment</option>
+              <option>Health</option>
+              <option>Groceries</option>
+              <option>Rent</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary">Record entry</button>
+          <div class="error-text" id="expense-error"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Budgets -->
+    <section class="view" id="view-budgets">
+      <h1 class="page-title">Budgets</h1>
+      <p class="page-subtitle">Set a monthly limit per category — you'll get warned at 90% and alerted at 100%.</p>
+
+      <div id="budgets-list" style="margin-bottom: 32px;"></div>
+
+      <div class="form-card">
+        <form id="budget-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="budget-category">Category</label>
+              <select id="budget-category" required>
+                <option value="">Select a category</option>
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Shopping</option>
+                <option>Bills</option>
+                <option>Entertainment</option>
+                <option>Health</option>
+                <option>Groceries</option>
+                <option>Rent</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="budget-limit">Monthly limit (₹)</label>
+              <input type="number" id="budget-limit" step="1" min="1" required>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Save budget</button>
+          <div class="error-text" id="budget-error"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Import -->
+    <section class="view" id="view-import">
+      <h1 class="page-title">Import Statement</h1>
+      <p class="page-subtitle">Paste CSV rows with Date, Description, and Amount columns — each row is auto-categorized on import.</p>
+
+      <div class="form-card" style="max-width: 640px;">
+        <form id="import-form">
+          <div class="field">
+            <label for="import-csv">CSV text</label>
+            <textarea id="import-csv" rows="8" placeholder="Date,Description,Amount&#10;2026-07-14,Swiggy order,450&#10;2026-07-15,Electricity bill,900"></textarea>
+          </div>
+          <button type="submit" class="btn-primary">Import statement</button>
+          <div class="error-text" id="import-error"></div>
+          <div class="helper-text" id="import-result" style="margin-top:12px;"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Account -->
+    <section class="view" id="view-account">
+      <h1 class="page-title">Account</h1>
+      <p class="page-subtitle">Manage your data and privacy.</p>
+
+      <div class="form-card">
+        <p style="margin-top:0; font-size: 13px; color: var(--ink-soft);">
+          Deleting your account permanently removes your profile, all expenses,
+          and all budgets. Amounts and descriptions are stored encrypted at
+          rest and this action cannot be undone.
+        </p>
+        <button class="btn-danger" id="delete-account-btn">Delete account and all data</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
